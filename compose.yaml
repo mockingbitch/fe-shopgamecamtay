@@ -1,0 +1,47 @@
+# Stack Docker PHÁT TRIỂN cho storefront — CÓ hot reload (HMR).
+# Khác compose.yaml (production, code "nướng" lúc build): file này mount mã nguồn
+# host vào container và chạy `next dev`, nên sửa file là trang tự cập nhật.
+#
+# Bật:  docker compose -f compose.dev.yaml up --build      (http://localhost:3000)
+#
+# ⚠️ Cần backend làm nguồn dữ liệu -> KHỞI ĐỘNG BACKEND TRƯỚC:
+#       cd ../backend && docker compose up -d --build
+name: shopgametaycam-frontend-dev
+
+services:
+  frontend:
+    build:
+      context: .
+      target: dev          # dừng ở stage "dev" của Dockerfile
+    image: 'shopgametaycam/frontend:dev'
+    restart: unless-stopped
+    ports:
+      - '${FRONTEND_PORT:-3001}:3000'
+    environment:
+      NODE_ENV: development
+      # Fetch phía server (Server Components) chạy TRONG mạng docker -> trỏ tới
+      # service "nginx" của backend, KHÔNG dùng localhost. (Biến này đặt ở môi
+      # trường thực nên Next ưu tiên nó hơn giá trị trong .env.local được mount.)
+      API_URL: '${API_URL:-http://nginx/api}'
+      # Trình duyệt gọi API qua cổng public của host.
+      NEXT_PUBLIC_SITE_URL: '${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}'
+      NEXT_PUBLIC_API_URL: '${NEXT_PUBLIC_API_URL:-http://localhost:8800/api}'
+      # Bỏ comment nếu HMR KHÔNG nhận thay đổi (thường gặp trên Mac/Windows hoặc
+      # filesystem không phát sự kiện inotify). Trên Linux thường không cần.
+      # WATCHPACK_POLLING: 'true'
+    volumes:
+      # Mã nguồn host -> container: nền tảng của hot reload.
+      - './:/app'
+      # Volume ẩn danh GIỮ node_modules cài trong image (binary musl của Alpine),
+      # không để node_modules của host (glibc) che mất -> tránh lỗi SWC/Turbopack.
+      - '/app/node_modules'
+      # Cache dev (.next) riêng của container, không đụng .next của host.
+      - '/app/.next'
+    networks:
+      - shopgame
+
+networks:
+  # Mạng do backend tạo (backend/compose.yaml, name: shopgametaycam).
+  shopgame:
+    external: true
+    name: shopgametaycam_shopgame

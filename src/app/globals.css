@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* ============================================================
+   ShopGameTayCam — Hệ màu "gamer": nền tối, neon cyan/tím, glow.
+   Token màu khai báo trong @theme -> Tailwind tự sinh utility
+   (bg-bg, text-fg, border-line, text-neon, ...) và biến CSS
+   var(--color-*) để dùng trong các class hiệu ứng bên dưới.
+   ============================================================ */
+@theme {
+  --color-bg: #07070e;          /* nền trang (đen ngả xanh) */
+  --color-surface: #11111d;     /* thẻ / panel */
+  --color-surface-2: #18182a;   /* trạng thái nổi / hover */
+  --color-line: #2a2a42;        /* viền mảnh */
+  --color-fg: #e9e9f6;          /* chữ chính */
+  --color-muted: #9a9abb;       /* chữ phụ */
+
+  --color-neon: #22d3ee;        /* cyan — accent chính */
+  --color-neon-2: #a855f7;      /* tím — accent phụ */
+  --color-magenta: #ec4899;     /* hồng neon */
+  --color-sale: #ff2d6f;        /* khuyến mãi */
+  --color-success: #2ee6a6;     /* còn hàng */
+
+  --color-joy-blue: #00c3e3;    /* Joy-Con trái (xanh neon) */
+  --color-joy-red: #ff3c28;     /* Joy-Con phải (đỏ neon) */
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-orbitron);   /* tiêu đề tech/futuristic */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans), system-ui, Arial, sans-serif;
+  /* Quầng sáng neon cố định + bám khi cuộn cho cảm giác chiều sâu. */
+  background-image:
+    radial-gradient(48rem 32rem at 50% -8%, color-mix(in oklab, var(--color-neon) 14%, transparent), transparent 60%),
+    radial-gradient(40rem 30rem at 100% 0%, color-mix(in oklab, var(--color-neon-2) 12%, transparent), transparent 55%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* Lưới nền kiểu HUD — gắn cho hero/section cần điểm nhấn. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-fg) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-fg) 7%, transparent) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+/* Chữ gradient neon (cyan -> tím). */
+.text-gradient {
+  background-image: linear-gradient(100deg, var(--color-neon), var(--color-neon-2) 55%, var(--color-magenta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Viền gradient neon dùng cho nút/thẻ nổi bật (border bằng mask). */
+.border-gradient {
+  position: relative;
+}
+.border-gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, var(--color-neon), var(--color-neon-2), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Quầng sáng quanh tiêu đề/điểm nhấn. */
+.glow-cyan { text-shadow: 0 0 18px color-mix(in oklab, var(--color-neon) 60%, transparent); }
+.glow-blue { text-shadow: 0 0 20px color-mix(in oklab, var(--color-joy-blue) 65%, transparent); }
+.glow-red  { text-shadow: 0 0 20px color-mix(in oklab, var(--color-joy-red) 65%, transparent); }
+
+/* Bồng bềnh nhẹ cho minh hoạ Joy-Con ở hero. */
+@keyframes joy-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+.animate-joy-float { animation: joy-float 4.5s ease-in-out infinite; }
+
+/* Thanh cuộn tông tối hợp theme. */
+* {
+  scrollbar-color: var(--color-line) transparent;
+}
+
+/* Tôn trọng người dùng tắt hiệu ứng chuyển động. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

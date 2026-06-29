@@ -1,0 +1,31 @@
+# Mọi thứ không cần trong build context Docker (giảm dung lượng + tránh lộ secret).
+node_modules
+.next
+out
+build
+
+# Git & meta
+.git
+.gitignore
+
+# Biến môi trường (gồm .env.local) — KHÔNG đưa vào image; cấu hình qua compose/runtime.
+.env
+.env.*
+
+# Logs & cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+coverage
+
+# Công cụ / tài liệu / cấu hình cá nhân
+.claude
+.vscode
+*.md
+Dockerfile
+.dockerignore
+compose.yaml
+compose.dev.yaml
+.DS_Store
+*.pem
